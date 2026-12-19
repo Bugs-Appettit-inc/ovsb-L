@@ -1,0 +1,19 @@
+# Unique ovsb-L features: saturating math, repeat, register, profile gate.
+# credits: bugsappetit
+register vga: int @ 0xB8000
+
+def main():
+    total = 2147483640
+    repeat 4:
+        total = total +| 100
+    print("saturating total=")
+    print(total)
+    print("\n")
+    vga = 1857
+    print("register read=")
+    print(vga)
+    print("\n")
+    only host:
+        print("host profile block\n")
+    only os:
+        print("os profile only (pruned here)\n")

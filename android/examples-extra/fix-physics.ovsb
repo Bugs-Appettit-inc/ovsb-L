@@ -1,0 +1,16 @@
+# fix Q16.16 physics step, deterministic on every target.
+# credits: bugsappetit
+def main():
+    x: fix = 20.0
+    y: fix = 20.0
+    vy: fix = 0.0
+    gravity: fix = 220.0
+    dt: fix = 0.0167
+    repeat 60:
+        vy = vy + gravity * dt
+        y = y + vy * dt
+    print("after 60 frames y=")
+    print(y)
+    print(" vy=")
+    print(vy)
+    print("\n")

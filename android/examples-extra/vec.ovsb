@@ -1,0 +1,12 @@
+# Static memory: reserve + vec, no heap, no GC.
+# credits: bugsappetit
+reserve scores: vec[8, int] = [10, 20, 30]
+reserve count: int = 0
+
+def main():
+    scores[3] = 42
+    for i in range(0, 5):
+        count = count + scores[i]
+    print("sum=")
+    print(count)
+    print("\n")
