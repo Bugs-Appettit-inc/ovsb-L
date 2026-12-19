@@ -1,0 +1,101 @@
+# Bouncing ball: fix physics Q16.16, dt fix, software raster.
+# credits: bugsappetit
+def draw_ball(cx: int, cy: int, r: int):
+    y: int = cy - r
+    while y <= cy + r:
+        x: int = cx - r
+        while x <= cx + r:
+            dx: int = x - cx
+            dy: int = y - cy
+            if dx * dx + dy * dy <= r * r:
+                fb_set(x, y, 255)
+            x = x + 1
+        y = y + 1
+
+def main():
+    w: fix = 160.0
+    h: fix = 120.0
+    r: fix = 8.0
+    x: fix = 20.0
+    y: fix = 20.0
+    vx: fix = 55.0
+    vy: fix = 0.0
+    gravity: fix = 220.0
+    restitution: fix = 0.82
+    friction: fix = 0.985
+    dt: fix = 0.0167
+    frame: int = 0
+    bounces: int = 0
+    grounded: int = 0
+    while frame < 3600:
+        if grounded == 0:
+            vy = vy + gravity * dt
+        x = x + vx * dt
+        y = y + vy * dt
+        if x < r:
+            x = r
+            vx = 0.0 - vx * restitution
+            bounces = bounces + 1
+        if x > w - r:
+            x = w - r
+            vx = 0.0 - vx * restitution
+            bounces = bounces + 1
+        if y < r:
+            y = r
+            vy = 0.0 - vy * restitution
+            bounces = bounces + 1
+        if y > h - r:
+            y = h - r
+            if vy < 14.0:
+                grounded = 1
+                vy = 0.0
+                vx = vx * 0.92
+            else:
+                vy = 0.0 - vy * restitution
+                vx = vx * friction
+                bounces = bounces + 1
+        if grounded == 1:
+            y = h - r
+            vy = 0.0
+            vx = vx * 0.995
+        if frame == 0:
+            print("f0 x=")
+            print(x)
+            print(" y=")
+            print(y)
+            print("\n")
+        if frame == 60:
+            print("f60 x=")
+            print(x)
+            print(" y=")
+            print(y)
+            print(" vx=")
+            print(vx)
+            print(" vy=")
+            print(vy)
+            print("\n")
+        if frame == 600:
+            print("f600 x=")
+            print(x)
+            print(" y=")
+            print(y)
+            print(" vx=")
+            print(vx)
+            print(" vy=")
+            print(vy)
+            print("\n")
+        if frame == 3599:
+            fb_clear(0)
+            draw_ball(int_from_fix(x), int_from_fix(y), 8)
+            print("f3599 x=")
+            print(x)
+            print(" y=")
+            print(y)
+            print(" vx=")
+            print(vx)
+            print(" vy=")
+            print(vy)
+            print(" bounces=")
+            print(bounces)
+            print("\n")
+        frame = frame + 1

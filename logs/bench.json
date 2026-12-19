@@ -1,0 +1,116 @@
+{
+  "host": "Linux-7.0.0-58-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "credits": "bugsappetit",
+  "hello": {
+    "profile": "host",
+    "compile": {
+      "ms": [
+        0.84,
+        0.43,
+        0.35
+      ],
+      "median_ms": 0.43,
+      "max_ms": 0.84
+    },
+    "run": {
+      "ms": [
+        12.65,
+        12.55,
+        12.55
+      ],
+      "median_ms": 12.55,
+      "max_ms": 12.65
+    },
+    "exit": 0,
+    "warnings": [],
+    "steps": 3953,
+    "out_sha256": "53dd7e8929035ab4a5c5a8a092c3709c62bf536d99f0424303a602f11ca65a52",
+    "out": "ovsb-L hello fib(15)=610\nfix 1.5*2.0=3.0000\n",
+    "c_bytes": 1701,
+    "bin_bytes": 16128,
+    "gcc_ok": true
+  },
+  "ovsb_osl": {
+    "profile": "os",
+    "compile": {
+      "ms": [
+        4.15,
+        3.75,
+        3.56
+      ],
+      "median_ms": 3.75,
+      "max_ms": 4.15
+    },
+    "run": {
+      "ms": [
+        0.81,
+        0.79,
+        0.56
+      ],
+      "median_ms": 0.79,
+      "max_ms": 0.81
+    },
+    "exit": 0,
+    "warnings": [],
+    "steps": 228,
+    "out_sha256": "92aea51b7ece6cd222ac3944575c98181ad7246f8aa169183c600aea2a8da221",
+    "out": "Ovsb OSL boot ok\nsimulated memory 65536 bytes, ticks on\nprofile: os (bare-metal entry kmain)\novsb> commands: help info ticks mem echo <text> sum <a> <b> vga version exit\novsb> ticks=12\novsb> mem[0]=1331057474 mem[16]=1331057490\novsb> bye\n",
+    "c_bytes": 5203,
+    "bin_bytes": 16400,
+    "gcc_ok": true
+  },
+  "ball": {
+    "profile": "frame",
+    "compile": {
+      "ms": [
+        3.07,
+        3.71,
+        2.93
+      ],
+      "median_ms": 3.07,
+      "max_ms": 3.71
+    },
+    "run": {
+      "ms": [
+        118.02,
+        117.9,
+        116.4
+      ],
+      "median_ms": 117.9,
+      "max_ms": 118.02
+    },
+    "exit": 0,
+    "warnings": [],
+    "steps": 62084,
+    "out_sha256": "590debaa912d97bc662934aff7c6e3a190ca3c32c1e0685a0195c09670aec026",
+    "out": "f0 x=20.9181 y=20.0613\nf60 x=75.9227 y=96.6980 vx=54.1750 vy=-143.5956\nf600 x=123.4983 y=112.0000 vx=15.2336 vy=0.0000\nf3599 x=133.6787 y=112.0000 vx=-0.0030 vy=0.0000 bounces=15\n",
+    "fb_pixels_on": 196,
+    "fb_sha256": "2c67c8859373915974edc2d2c78a7d31474f00273886162bd117ae18de486d53",
+    "ppm": "build/ball_frame3599.ppm",
+    "c_bytes": 4215,
+    "bin_bytes": 16160,
+    "gcc_ok": true
+  },
+  "adapter": {
+    "lowered": {
+      "sin": "Q16.16/LUT",
+      "cos": "Q16.16/LUT",
+      "sqrt": "Q16.16/LUT"
+    },
+    "blocked_bare_metal": {
+      "log": "series/precision outside this round bare-metal budget",
+      "exp": "same as log",
+      "pow": "real exponent, no safe lowering",
+      "tan": "singularity without guard",
+      "asin": "restricted domain, no dedicated LUT",
+      "acos": "restricted domain, no dedicated LUT",
+      "atan2": "quadrants, no dedicated LUT",
+      "sinh": "hyperbolic, outside subset",
+      "gamma": "outside subset",
+      "erf": "outside subset"
+    },
+    "lut_entries": 65,
+    "lut_bytes": 260
+  }
+}

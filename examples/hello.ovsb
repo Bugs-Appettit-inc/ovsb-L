@@ -1,0 +1,14 @@
+# credits: bugsappetit
+def fib(n: int) -> int:
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+def main():
+    print("ovsb-L hello fib(15)=")
+    print(fib(15))
+    print("\n")
+    x: fix = 1.5
+    print("fix 1.5*2.0=")
+    print(x * 2.0)
+    print("\n")

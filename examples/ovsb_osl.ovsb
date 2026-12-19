@@ -1,0 +1,343 @@
+# Ovsb OSL: OVSB staging/validation written in ovsb-L.
+# Same face as the OVSB terminal (banner, prompt, basic commands),
+# not a copy of the OVSB kernel: no X, no fvwm, no real drivers yet.
+# Task table, ramfs, /proc, /dev, network and Linux-compat syscalls
+# are staging models, labelled simulated/staging in their own output.
+# See docs/ovsb-osl-port.md and docs/linux-compat.md.
+# credits: bugsappetit
+reserve line: vec[64, int]
+reserve line_len: int = 0
+reserve sched_pos: int = 0
+reserve task_runs: vec[3, int]
+reserve cwd_id: int = 0
+register vga_text: int @ 0xB8000
+
+def cmd_eq(a: int, b: int, c: int, d: int, n: int) -> bool:
+    if line_len != n:
+        return False
+    if n > 0 and line[0] != a:
+        return False
+    if n > 1 and line[1] != b:
+        return False
+    if n > 2 and line[2] != c:
+        return False
+    if n > 3 and line[3] != d:
+        return False
+    return True
+
+def eq2(a: int, b: int) -> bool:
+    return line_len == 2 and line[0] == a and line[1] == b
+
+def eq3(a: int, b: int, c: int) -> bool:
+    return line_len == 3 and line[0] == a and line[1] == b and line[2] == c
+
+def eq5(a: int, b: int, c: int, d: int, e: int) -> bool:
+    return line_len == 5 and line[0] == a and line[1] == b and line[2] == c and line[3] == d and line[4] == e
+
+def eq6(a: int, b: int, c: int, d: int, e: int, f: int) -> bool:
+    return line_len == 6 and line[0] == a and line[1] == b and line[2] == c and line[3] == d and line[4] == e and line[5] == f
+
+def starts_with(a: int, b: int, c: int, d: int) -> bool:
+    if line_len < 5:
+        return False
+    return line[0] == a and line[1] == b and line[2] == c and line[3] == d and line[4] == 32
+
+def starts3(a: int, b: int, c: int) -> bool:
+    if line_len < 5:
+        return False
+    return line[0] == a and line[1] == b and line[2] == c and line[3] == 32
+
+def starts2(a: int, b: int) -> bool:
+    if line_len < 4:
+        return False
+    return line[0] == a and line[1] == b and line[2] == 32
+
+def parse_num(pos: int) -> int:
+    value = 0
+    i = pos
+    while i < line_len and line[i] >= 48 and line[i] <= 57:
+        value = value *| 10 +| (line[i] - 48)
+        i = i + 1
+    return value
+
+def show_ps():
+    print("pid state name (staging task table, simulated)\n")
+    print("1 running shell runs=")
+    print(task_runs[0])
+    print("\n2 ready idle runs=")
+    print(task_runs[1])
+    print("\n3 stopped ball runs=")
+    print(task_runs[2])
+    print("\n")
+
+def run_sched():
+    repeat 6:
+        task_runs[sched_pos] = task_runs[sched_pos] + 1
+        print("sched run pid=")
+        print(sched_pos + 1)
+        print("\n")
+        sched_pos = sched_pos + 1
+        if sched_pos >= 3:
+            sched_pos = 0
+    print("sched done (cooperative model, no preemption)\n")
+
+def draw_rect(x0: int, y0: int, x1: int, y1: int, v: int):
+    for x in range(x0, x1):
+        fb_set(x, y0, v)
+        fb_set(x, y1, v)
+    for y in range(y0, y1):
+        fb_set(x0, y, v)
+        fb_set(x1, y, v)
+
+def draw_fb():
+    fb_clear(0)
+    for i in range(0, 120):
+        fb_set(i, i, 255)
+        fb_set(159 - i, i, 128)
+    print("fb software 160x120 diagonal drawn (not VGA scanout)\n")
+
+def draw_gui():
+    fb_clear(32)
+    draw_rect(10, 10, 150, 105, 255)
+    draw_rect(10, 10, 150, 24, 200)
+    draw_rect(20, 40, 70, 80, 160)
+    draw_rect(85, 40, 140, 80, 120)
+    print("gui staging framebuffer 160x120 window drawn (no X, no compositor)\n")
+
+def show_pwd():
+    if cwd_id == 1:
+        print("/proc\n")
+    elif cwd_id == 2:
+        print("/dev\n")
+    elif cwd_id == 3:
+        print("/home\n")
+    else:
+        print("/\n")
+
+def show_ls():
+    if cwd_id == 1:
+        print("cpuinfo meminfo uptime version (proc staging)\n")
+    elif cwd_id == 2:
+        print("null zero tty fb0 (dev staging, no drivers)\n")
+    elif cwd_id == 3:
+        print("readme.txt ball.ovsb ovsb_osl.ovsb (static ramfs)\n")
+    else:
+        print("bin dev proc home readme.txt (static ramfs listing)\n")
+
+def do_cd():
+    # cd / | cd proc | cd /proc | cd dev | cd home | cd ..
+    if line_len >= 4 and line[3] == 46:
+        cwd_id = 0
+    elif line_len >= 5 and line[3] == 112:
+        cwd_id = 1
+    elif line_len >= 6 and line[3] == 47 and line[4] == 112:
+        cwd_id = 1
+    elif line_len >= 4 and line[3] == 100:
+        cwd_id = 2
+    elif line_len >= 5 and line[3] == 47 and line[4] == 100:
+        cwd_id = 2
+    elif line_len >= 4 and line[3] == 104:
+        cwd_id = 3
+    elif line_len >= 5 and line[3] == 47 and line[4] == 104:
+        cwd_id = 3
+    else:
+        cwd_id = 0
+    show_pwd()
+
+def do_cat():
+    if line_len >= 6 and line[4] == 47 and line[5] == 112:
+        print("model name: ovsb-L staging CPU (QEMU/host model)\n")
+        print("MemTotal: 65536 bytes simulated window\n")
+    elif line_len >= 5 and line[4] == 99:
+        print("model name: ovsb-L staging CPU (QEMU/host model)\n")
+    elif line_len >= 6 and line[4] == 47 and line[5] == 100:
+        print("dev staging: null zero tty fb0, no real drivers\n")
+    else:
+        print("Ovsb OSL staging readme: shell, ticks, memory window, fb.\n")
+        print("Real OVSB kernel, X and drivers are not ported yet.\n")
+
+def do_syscall():
+    n = parse_num(8)
+    print("syscall ")
+    print(n)
+    print(" -> ")
+    if n == 39:
+        print("1 (getpid staging)\n")
+    elif n == 1:
+        print("1 (write staging, fd model)\n")
+    elif n == 0:
+        print("0 (read staging, EOF model)\n")
+    elif n == 63:
+        print("0 (uname staging: Ovsb OSL 0.3)\n")
+    elif n == 60:
+        print("exit staging (shell stays, use exit command)\n")
+    else:
+        print("-38 ENOSYS (not implemented in staging)\n")
+
+def run_cmd() -> int:
+    if line_len == 0:
+        return 0
+    if cmd_eq(104, 101, 108, 112, 4):
+        print("commands: help info uname whoami id env ticks uptime mem free peek <a>\n")
+        print("ps sched pwd cd <dir> ls cat <file> mount df dmesg syscalls syscall <n>\n")
+        print("echo <text> sum <a> <b> fb gui vga ip clear ver exit halt\n")
+        return 0
+    if cmd_eq(105, 110, 102, 111, 4):
+        print("Ovsb OSL staging, ovsb-L, fix Q16.16, no heap\n")
+        print("ticks=")
+        print(ticks())
+        print(" mem[0]=")
+        print(mem_peek(0))
+        print("\n")
+        return 0
+    if eq5(117, 110, 97, 109, 101):
+        print("Ovsb OSL 0.3 ovsb-L staging\n")
+        return 0
+    if starts_with(117, 110, 97, 109):
+        print("Ovsb OSL 0.3 ovsb-L staging i386-qemu linux-compat-model\n")
+        return 0
+    if eq6(119, 104, 111, 97, 109, 105):
+        print("ovsb user (staging shell)\n")
+        return 0
+    if eq2(105, 100):
+        print("uid=1000(ovsb) gid=1000(ovsb) groups=1000(ovsb) (staging)\n")
+        return 0
+    if eq3(101, 110, 118):
+        print("PATH=/bin HOME=/home USER=ovsb SHELL=/bin/ovsb-sh (staging)\n")
+        return 0
+    if cmd_eq(116, 105, 99, 107, 5):
+        print("ticks=")
+        print(ticks())
+        print("\n")
+        return 0
+    if eq6(117, 112, 116, 105, 109, 101):
+        print("uptime ticks=")
+        print(ticks())
+        print("\n")
+        return 0
+    if cmd_eq(109, 101, 109, 0, 3):
+        print("mem[0]=")
+        print(mem_peek(0))
+        print(" mem[16]=")
+        print(mem_peek(16))
+        print("\n")
+        return 0
+    if cmd_eq(102, 114, 101, 101, 4):
+        print("mem window total=65536 used=")
+        print(1024 + line_len)
+        print(" free=")
+        print(65536 - 1024 - line_len)
+        print(" (simulated window)\n")
+        return 0
+    if starts_with(112, 101, 101, 107):
+        addr = parse_num(5)
+        print("mem[")
+        print(addr)
+        print("]=")
+        print(mem_peek(addr))
+        print("\n")
+        return 0
+    if eq2(112, 115):
+        show_ps()
+        return 0
+    if eq5(115, 99, 104, 101, 100):
+        run_sched()
+        return 0
+    if eq3(112, 119, 100):
+        show_pwd()
+        return 0
+    if starts2(99, 100):
+        do_cd()
+        return 0
+    if eq2(108, 115):
+        show_ls()
+        return 0
+    if starts3(99, 97, 116):
+        do_cat()
+        return 0
+    if eq5(109, 111, 117, 110, 116):
+        print("ramfs on / type ramfs (staging)\n")
+        print("proc on /proc type proc (staging)\n")
+        print("devtmpfs on /dev type devtmpfs (staging, no drivers)\n")
+        return 0
+    if eq2(100, 102):
+        print("filesystem ramfs size=65536 used=1024 avail=64512 (staging)\n")
+        return 0
+    if eq5(100, 109, 101, 115, 103):
+        print("[0] Ovsb OSL boot ok (staging log)\n")
+        print("[1] vga text + serial + ps2 keyboard in QEMU runtime\n")
+        print("[2] linux-compat model on, real kernel not ported\n")
+        return 0
+    if eq6(115, 121, 115, 99, 97, 108):
+        print("linux-compat staging syscalls x86_64 numbers:\n")
+        print("read=0 write=1 open=2 close=3 getpid=39 exit=60 uname=63\n")
+        print("others return -38 ENOSYS in staging model\n")
+        return 0
+    if line_len >= 9 and line[0] == 115 and line[1] == 121 and line[2] == 115 and line[3] == 99 and line[7] == 32:
+        do_syscall()
+        return 0
+    if starts_with(101, 99, 104, 111):
+        for i in range(5, line_len):
+            print_char(line[i])
+        print("\n")
+        return 0
+    if starts3(115, 117, 109):
+        sp = 4
+        while sp < line_len and line[sp] != 32:
+            sp = sp + 1
+        print(parse_num(4) +| parse_num(sp + 1))
+        print("\n")
+        return 0
+    if eq2(102, 98):
+        draw_fb()
+        return 0
+    if eq3(103, 117, 105):
+        draw_gui()
+        return 0
+    if eq2(105, 112):
+        print("lo 127.0.0.1 up (staging model)\n")
+        print("eth0 down, no driver in staging\n")
+        return 0
+    if cmd_eq(118, 103, 97, 0, 3):
+        only os:
+            vga_text = 0x074F
+        print("vga register written (os profile only)\n")
+        return 0
+    if eq5(99, 108, 101, 97, 114):
+        repeat 25:
+            print("\n")
+        return 0
+    if cmd_eq(118, 101, 114, 0, 3):
+        print("Ovsb OSL 0.3 (ovsb-L staging)\n")
+        return 0
+    if cmd_eq(101, 120, 105, 116, 4):
+        print("bye\n")
+        return 1
+    if cmd_eq(104, 97, 108, 116, 4):
+        print("halt (staging shell exit)\n")
+        return 1
+    print("unknown command (help)\n")
+    return 0
+
+def main():
+    print("Ovsb OSL boot ok\n")
+    print("simulated memory 65536 bytes, ticks on\n")
+    only os:
+        print("profile: os (bare-metal entry kmain)\n")
+    done = 0
+    while done == 0:
+        print("ovsb> ")
+        line_len = 0
+        c = read_char()
+        while c != 10:
+            if c < 0:
+                print("\nEOF\n")
+                return
+            if c == 8:
+                if line_len > 0:
+                    line_len = line_len - 1
+            elif line_len < 63:
+                line[line_len] = c
+                line_len = line_len + 1
+            c = read_char()
+        done = run_cmd()
