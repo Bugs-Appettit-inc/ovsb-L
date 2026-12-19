@@ -48,7 +48,7 @@ def typ(text):
     for ch in text:
         mon('sendkey '+(names.get(ch,ch)));time.sleep(.08)
 time.sleep(1.2);shots=[shot('qemu-osl-01-boot')]
-for i,cmdline in enumerate(['help\n','info\n','ticks\n','mem\n','echo hello qemu\n','sum 40 2\n','ver\n'],2):
+for i,cmdline in enumerate(['help\n','uname -a\n','ps\n','ls\n','syscall 39\n','sum 40 2\n','ver\n'],2):
     typ(cmdline);time.sleep(.5);shots.append(shot(f'qemu-osl-{i:02d}-{cmdline.strip().split()[0]}'))
 mon('quit');time.sleep(.5)
 try:p.wait(timeout=3)

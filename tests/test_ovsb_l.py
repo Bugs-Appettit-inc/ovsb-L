@@ -114,6 +114,20 @@ def main():
         self.assertIn("ticks=", out); self.assertIn("mem[0]=", out)
         self.assertIn("hello world", out); self.assertIn("42\n", out)
         self.assertIn("unknown command", out); self.assertIn("bye", out)
+    def test_linux_compat_staging(self):
+        src = open(os.path.join(ROOT, "examples/ovsb_osl.ovsb")).read()
+        code, out, w, vm = run_src(
+            src,
+            stdin="uname -a\nid\nenv\nps\nsched\npwd\ncd proc\nls\n"
+                  "cat /proc/cpuinfo\ncd ..\nmount\ndf\ndmesg\n"
+                  "syscalls\nsyscall 39\nsyscall 999\ngui\nip\nexit\n",
+            profile="os")
+        for needle in ["linux-compat-model", "uid=1000", "PATH=/bin",
+                       "staging task table", "sched done", "/proc",
+                       "cpuinfo meminfo", "model name:", "ramfs on /",
+                       "staging log", "getpid=39", "syscall 39 -> 1",
+                       "-38 ENOSYS", "gui staging", "eth0 down"]:
+            self.assertIn(needle, out)
     def test_ball_deterministic(self):
         src = open(os.path.join(ROOT, "examples/ball.ovsb")).read()
         outs = []

@@ -66,3 +66,14 @@ A superficie deixou de imitar Rust: `rotina principal`, blocos com
 `enquanto/repita`, `devolve`, atribuicao `<-`, igualdade `=` e
 builtins em portugues. Exemplos, adaptador gerado e testes migrados;
 a sintaxe antiga e rejeitada por teste.
+
+## Atualizacao OSL + compatibilidade Linux (staging)
+
+- Sintaxe final: ingles estilo Python (indentacao, `def`), nao a
+  minuta em portugues descrita acima; sintaxes antigas rejeitadas.
+- Ovsb OSL 0.3: shell com `uname/ps/sched/pwd/cd/ls/cat/mount/df/
+  dmesg/syscalls/syscall/gui/ip`, modelos rotulados staging.
+- QEMU bare-metal provado com screenshots e log serial
+  (`tools/qemu_os.py`); hardware real segue nao provado.
+- Detalhes: `docs/ovsb-osl-port.md`, `docs/linux-compat.md`,
+  `docs/qemu.md`. Repo separado ovsb-L, nucleo Ovsb-Os intocado.

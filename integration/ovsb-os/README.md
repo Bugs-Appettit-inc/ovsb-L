@@ -14,7 +14,7 @@ O alvo fornece, por perfil `os`:
 - `ticks() -> int`: contador monotonico.
 - `mem_peek/mem_poke`: janela de memoria declarada pelo alvo, com
   limites proprios; fora da janela deve falhar de forma controlada.
-- `tela_limpa/tela_ponto/tela_largura/tela_altura`: framebuffer software, sem GPU.
+- `fb_clear/fb_set/fb_w/fb_h`: framebuffer software, sem GPU.
 - Entrypoint: `kmain` gerado chama o `def main()` do programa ovsb-L.
 
 ## Roteiro de plug-in futuro
@@ -22,7 +22,7 @@ O alvo fornece, por perfil `os`:
 1. Compilar programa ovsb-L com `--profile os` e guardar IR + C gerado.
 2. Ligar builtins aos servicos reais do Ovsb-Os atras de shim proprio,
    fora do nucleo, desligado por padrao.
-3. Rodar o roteiro do terminal (`help/ticks/mem/echo/ver/exit`) no alvo
+3. Rodar o roteiro do terminal (`help/uname/ps/ls/syscall 39/ver/exit`) no alvo
    e comparar saida com `logs/bench.json`.
 4. Rodar a bola 3600 frames e comparar hash de saida/framebuffer.
 5. So depois de hashes e terminal baterem, discutir entrada no nucleo.

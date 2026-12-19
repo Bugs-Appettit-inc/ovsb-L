@@ -193,7 +193,7 @@ def run_cmd() -> int:
     if eq5(117, 110, 97, 109, 101):
         print("Ovsb OSL 0.3 ovsb-L staging\n")
         return 0
-    if starts_with(117, 110, 97, 109):
+    if line_len >= 8 and line[0] == 117 and line[1] == 110 and line[2] == 97 and line[3] == 109 and line[4] == 101 and line[5] == 32:
         print("Ovsb OSL 0.3 ovsb-L staging i386-qemu linux-compat-model\n")
         return 0
     if eq6(119, 104, 111, 97, 109, 105):
@@ -268,7 +268,7 @@ def run_cmd() -> int:
         print("[1] vga text + serial + ps2 keyboard in QEMU runtime\n")
         print("[2] linux-compat model on, real kernel not ported\n")
         return 0
-    if eq6(115, 121, 115, 99, 97, 108):
+    if line_len == 8 and line[0] == 115 and line[1] == 121 and line[2] == 115 and line[3] == 99 and line[4] == 97 and line[5] == 108 and line[6] == 108 and line[7] == 115:
         print("linux-compat staging syscalls x86_64 numbers:\n")
         print("read=0 write=1 open=2 close=3 getpid=39 exit=60 uname=63\n")
         print("others return -38 ENOSYS in staging model\n")

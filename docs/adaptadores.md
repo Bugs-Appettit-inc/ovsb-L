@@ -9,9 +9,9 @@ Saida: `build/math_adapter.ovsb` + `build/math_adapter_report.json`.
 
 | Simbolo | Lowering | Nota |
 |---|---|---|
-| `mat_seno` (de `sin`) | LUT 65 entradas, 260 bytes, interpolacao linear, Q16.16 | erro de quantizacao da tabela e do pi aproximado |
-| `mat_cosseno` (de `cos`) | `mat_seno(x + pi/2)` | herda o erro do seno |
-| `mat_raiz` (de `sqrt`) | Newton, 24 iteracoes, Q16.16 | dominio x <= 0 retorna 0, documentado |
+| `math_sin` (from `sin`) | LUT 65 entradas, 260 bytes, interpolacao linear, Q16.16 | erro de quantizacao da tabela e do pi aproximado |
+| `math_cos` (from `cos`) | `math_sin(x + pi/2)` | herda o erro do seno |
+| `math_sqrt` (from `sqrt`) | Newton, 24 iteracoes, Q16.16 | dominio x <= 0 retorna 0, documentado |
 
 Bloqueados em bare-metal nesta rodada, com motivo no relatorio JSON:
 `log`, `exp`, `pow`, `tan`, `asin`, `acos`, `atan2`, `sinh`, `gamma`,

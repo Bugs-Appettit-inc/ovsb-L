@@ -52,7 +52,7 @@ gcc -O2 -std=c11 -o build/ball build/ball.c && ./build/ball
 ## Ovsb OSL
 
 `examples/ovsb_osl.ovsb` is the OVSB staging/validation terminal written in
-ovsb-L: boot banner, `ovsb>` prompt, `help/info/ticks/mem/echo/sum/vga/ver/exit`.
+ovsb-L: boot banner, `ovsb>` prompt, `help/info/uname/ps/sched/pwd/cd/ls/cat/mount/df/dmesg/syscalls/syscall/echo/sum/fb/gui/vga/ip/ver/exit`.
 It is not a copy of the OVSB kernel (no X, no fvwm, no drivers yet); it proves
 boot, I/O and memory inspection in QEMU bare-metal via `tools/qemu_os.py`.
 
@@ -65,8 +65,12 @@ in VM + C + QEMU OSL. Old syntaxes are rejected.
 Not proven: real hardware, physical MCU, GPU. The `mcu` profile blocks
 symbols and limits source; that is a build contract, not a board proof.
 
-Docs in `docs/`. Future integration in `integration/ovsb-os/`, without
-touching the Ovsb-Os core in this round.
+Docs in `docs/` — start at `docs/README.md` (tutorial, language
+reference, unique features, toolchain, Ovsb OSL port stages,
+Linux-compat staging model, QEMU proof, testing). This is the
+separate ovsb-L repository, not the Ovsb-Os repository. Future
+integration in `integration/ovsb-os/`, without touching the
+Ovsb-Os core in this round.
 
 ## License
 

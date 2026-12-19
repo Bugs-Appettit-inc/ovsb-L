@@ -6,21 +6,21 @@
     "profile": "host",
     "compile": {
       "ms": [
-        0.84,
-        0.43,
-        0.35
+        0.88,
+        0.44,
+        0.39
       ],
-      "median_ms": 0.43,
-      "max_ms": 0.84
+      "median_ms": 0.44,
+      "max_ms": 0.88
     },
     "run": {
       "ms": [
-        12.65,
-        12.55,
-        12.55
+        12.98,
+        12.87,
+        12.78
       ],
-      "median_ms": 12.55,
-      "max_ms": 12.65
+      "median_ms": 12.87,
+      "max_ms": 12.98
     },
     "exit": 0,
     "warnings": [],
@@ -35,50 +35,50 @@
     "profile": "os",
     "compile": {
       "ms": [
-        4.15,
-        3.75,
-        3.56
+        13.19,
+        13.53,
+        11.83
       ],
-      "median_ms": 3.75,
-      "max_ms": 4.15
+      "median_ms": 13.19,
+      "max_ms": 13.53
     },
     "run": {
       "ms": [
-        0.81,
-        0.79,
-        0.56
+        1.14,
+        1.08,
+        0.83
       ],
-      "median_ms": 0.79,
-      "max_ms": 0.81
+      "median_ms": 1.08,
+      "max_ms": 1.14
     },
     "exit": 0,
     "warnings": [],
-    "steps": 228,
-    "out_sha256": "92aea51b7ece6cd222ac3944575c98181ad7246f8aa169183c600aea2a8da221",
-    "out": "Ovsb OSL boot ok\nsimulated memory 65536 bytes, ticks on\nprofile: os (bare-metal entry kmain)\novsb> commands: help info ticks mem echo <text> sum <a> <b> vga version exit\novsb> ticks=12\novsb> mem[0]=1331057474 mem[16]=1331057490\novsb> bye\n",
-    "c_bytes": 5203,
-    "bin_bytes": 16400,
+    "steps": 298,
+    "out_sha256": "c1be38257ea5bb7e101ee8dec86c0d011617e84ffdec8bf3074d2919b5359c8e",
+    "out": "Ovsb OSL boot ok\nsimulated memory 65536 bytes, ticks on\nprofile: os (bare-metal entry kmain)\novsb> commands: help info uname whoami id env ticks uptime mem free peek <a>\nps sched pwd cd <dir> ls cat <file> mount df dmesg syscalls syscall <n>\necho <text> sum <a> <b> fb gui vga ip clear ver exit halt\novsb> ticks=12\novsb> mem[0]=1331057474 mem[16]=1331057490\novsb> bye\n",
+    "c_bytes": 15198,
+    "bin_bytes": 20712,
     "gcc_ok": true
   },
   "ball": {
     "profile": "frame",
     "compile": {
       "ms": [
-        3.07,
-        3.71,
-        2.93
+        3.23,
+        2.97,
+        2.88
       ],
-      "median_ms": 3.07,
-      "max_ms": 3.71
+      "median_ms": 2.97,
+      "max_ms": 3.23
     },
     "run": {
       "ms": [
-        118.02,
-        117.9,
-        116.4
+        120.48,
+        119.17,
+        117.39
       ],
-      "median_ms": 117.9,
-      "max_ms": 118.02
+      "median_ms": 119.17,
+      "max_ms": 120.48
     },
     "exit": 0,
     "warnings": [],
