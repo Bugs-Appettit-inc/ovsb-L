@@ -14,7 +14,7 @@ hello:
 os:
 	$(PY) ovsb_l.py emit-c examples/ovsb_osl.ovsb --profile os --out build/ovsb_osl.c
 	$(CC) -O2 -std=c11 -o build/ovsb_osl build/ovsb_osl.c
-	printf 'help\ninfo\nsum 40 2\nexit\n' | ./build/ovsb_osl
+	printf 'help\ninfo\nopen /tmp/nota w\nwrite 3 hello-fd\nclose 3\nopen /tmp/nota r\nread 3 20\nsum 40 2\nexit\n' | ./build/ovsb_osl
 
 ball:
 	$(PY) ovsb_l.py emit-c examples/ball.ovsb --profile frame --out build/ball.c

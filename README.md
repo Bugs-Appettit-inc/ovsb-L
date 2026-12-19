@@ -52,7 +52,7 @@ gcc -O2 -std=c11 -o build/ball build/ball.c && ./build/ball
 ## Ovsb OSL
 
 `examples/ovsb_osl.ovsb` is the OVSB staging/validation terminal written in
-ovsb-L: boot banner, `ovsb>` prompt, `help/info/uname/ps/sched/pwd/cd/ls/cat/mount/df/dmesg/syscalls/syscall/echo/sum/fb/gui/vga/ip/ver/exit`.
+ovsb-L: boot banner, `ovsb>` prompt, `help/info/uname/ps/sched/pwd/cd/ls/cat/mount/df/dmesg/syscalls/syscall/open/read/write/close/fds/echo/sum/fb/gui/vga/ip/ver/exit` (fd table real over ramfs; see docs/linux-compat.md).
 It is not a copy of the OVSB kernel (no X, no fvwm, no drivers yet); it proves
 boot, I/O and memory inspection in QEMU bare-metal via `tools/qemu_os.py`.
 

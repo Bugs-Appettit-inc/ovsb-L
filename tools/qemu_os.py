@@ -44,11 +44,11 @@ def shot(name):
     png=OUT/(name+'.png');run(['ffmpeg','-y','-loglevel','error','-i',str(ppm),str(png)])
     return png
 def typ(text):
-    names={' ':'spc','\n':'ret','<':'shift-comma','>':'shift-dot','-':'minus'}
+    names={' ':'spc','\n':'ret','<':'shift-comma','>':'shift-dot','-':'minus','/':'slash'}
     for ch in text:
         mon('sendkey '+(names.get(ch,ch)));time.sleep(.08)
 time.sleep(1.2);shots=[shot('qemu-osl-01-boot')]
-for i,cmdline in enumerate(['help\n','uname -a\n','ps\n','ls\n','syscall 39\n','sum 40 2\n','ver\n'],2):
+for i,cmdline in enumerate(['help\n','open /tmp/nota w\n','write 3 hello-fd\n','close 3\n','open /tmp/nota r\n','read 3 20\n','syscall 999\n','ver\n'],2):
     typ(cmdline);time.sleep(.5);shots.append(shot(f'qemu-osl-{i:02d}-{cmdline.strip().split()[0]}'))
 mon('quit');time.sleep(.5)
 try:p.wait(timeout=3)

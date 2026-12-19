@@ -128,6 +128,49 @@ def main():
                        "staging log", "getpid=39", "syscall 39 -> 1",
                        "-38 ENOSYS", "gui staging", "eth0 down"]:
             self.assertIn(needle, out)
+    def test_fd_table_ramfs(self):
+        src = open(os.path.join(ROOT, "examples/ovsb_osl.ovsb")).read()
+        code, out, w, vm = run_src(
+            src,
+            stdin="open /tmp/nota w\nwrite 3 hello-fd-42\nclose 3\n"
+                  "open /tmp/nota r\nread 3 5\nread 3 99\nread 3 5\n"
+                  "close 3\nread 3 5\nclose 3\nopen /nope r\n"
+                  "open /readme.txt w\nopen /tmp r\ncd tmp\nls\nexit\n",
+            profile="os")
+        # write, close, reopen, exact bytes back, per-fd offset, EOF
+        self.assertIn("fd=3", out); self.assertIn("write -> 11", out)
+        self.assertIn("data:hello\nread -> 5", out)
+        self.assertIn("data:-fd-42\nread -> 6", out)
+        self.assertIn("data:\nread -> 0", out)
+        # honest errno, no fake success
+        self.assertIn("read -> -9 EBADF", out)
+        self.assertIn("close -> -9 EBADF", out)
+        self.assertIn("open -> -2 ENOENT", out)
+        self.assertIn("open -> -13 EACCES", out)
+        self.assertIn("open -> -21 EISDIR", out)
+        self.assertIn("nota size=11", out)
+    def test_fd_syscalls_and_limits(self):
+        src = open(os.path.join(ROOT, "examples/ovsb_osl.ovsb")).read()
+        opens = "".join("open /tmp/nota rw\n" for _ in range(9))
+        code, out, w, vm = run_src(
+            src,
+            stdin="syscall 2 /tmp/nota w\nsyscall 1 3 abcdef\n"
+                  "syscall 3 3\nsyscall 2 /tmp/nota r\nsyscall 0 3 4\n"
+                  "syscall 0 3 4\nsyscall 3 3\nsyscall 0 3 4\n"
+                  "syscall 2 /missing r\nsyscall 2\nsyscall 999\n"
+                  "open /tmp/nota w\nread 3 1\nclose 3\n" + opens + "fds\nexit\n",
+            profile="os")
+        self.assertIn("syscall 2 -> 3 (open ramfs)", out)
+        self.assertIn("syscall 1 -> 6 (write ramfs)", out)
+        self.assertIn("data:abcd\nsyscall 0 -> 4 (read ramfs)", out)
+        self.assertIn("data:ef\nsyscall 0 -> 2 (read ramfs)", out)
+        self.assertIn("syscall 0 -> -9 EBADF", out)
+        self.assertIn("syscall 2 -> -2 ENOENT", out)
+        self.assertIn("syscall 2 -> -22 EINVAL", out)
+        self.assertIn("-38 ENOSYS", out)
+        self.assertIn("read -> -9 EBADF", out)  # write-only fd
+        self.assertIn("open -> -24 EMFILE", out)  # 9th concurrent fd
+        self.assertIn("fd 10 file=/tmp/nota", out)
     def test_ball_deterministic(self):
         src = open(os.path.join(ROOT, "examples/ball.ovsb")).read()
         outs = []

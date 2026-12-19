@@ -6,21 +6,21 @@
     "profile": "host",
     "compile": {
       "ms": [
-        0.88,
-        0.44,
-        0.39
+        0.76,
+        0.39,
+        0.33
       ],
-      "median_ms": 0.44,
-      "max_ms": 0.88
+      "median_ms": 0.39,
+      "max_ms": 0.76
     },
     "run": {
       "ms": [
-        12.98,
-        12.87,
-        12.78
+        9.95,
+        10.09,
+        10.17
       ],
-      "median_ms": 12.87,
-      "max_ms": 12.98
+      "median_ms": 10.09,
+      "max_ms": 10.17
     },
     "exit": 0,
     "warnings": [],
@@ -35,50 +35,50 @@
     "profile": "os",
     "compile": {
       "ms": [
-        13.19,
-        13.53,
-        11.83
+        26.27,
+        26.21,
+        25.52
       ],
-      "median_ms": 13.19,
-      "max_ms": 13.53
+      "median_ms": 26.21,
+      "max_ms": 26.27
     },
     "run": {
       "ms": [
-        1.14,
-        1.08,
-        0.83
+        1.01,
+        0.94,
+        0.8
       ],
-      "median_ms": 1.08,
-      "max_ms": 1.14
+      "median_ms": 0.94,
+      "max_ms": 1.01
     },
     "exit": 0,
     "warnings": [],
-    "steps": 298,
-    "out_sha256": "c1be38257ea5bb7e101ee8dec86c0d011617e84ffdec8bf3074d2919b5359c8e",
-    "out": "Ovsb OSL boot ok\nsimulated memory 65536 bytes, ticks on\nprofile: os (bare-metal entry kmain)\novsb> commands: help info uname whoami id env ticks uptime mem free peek <a>\nps sched pwd cd <dir> ls cat <file> mount df dmesg syscalls syscall <n>\necho <text> sum <a> <b> fb gui vga ip clear ver exit halt\novsb> ticks=12\novsb> mem[0]=1331057474 mem[16]=1331057490\novsb> bye\n",
-    "c_bytes": 15198,
-    "bin_bytes": 20712,
+    "steps": 447,
+    "out_sha256": "ebd94eb2d0e15711c163738827cf932d65ab2e73b6fb7b2f26b717d931b2c271",
+    "out": "Ovsb OSL boot ok\nsimulated memory 65536 bytes, ticks on\nprofile: os (bare-metal entry kmain)\novsb> commands: help info uname whoami id env ticks uptime mem free peek <a>\nps sched pwd cd <dir> ls cat <file> mount df dmesg syscalls syscall <n>\nopen <path> [r|w|rw] read <fd> [n] write <fd> <text> close <fd> fds\necho <text> sum <a> <b> fb gui vga ip clear ver exit halt\novsb> ticks=20\novsb> mem[0]=1331057474 mem[16]=1331057490\novsb> bye\n",
+    "c_bytes": 33438,
+    "bin_bytes": 33576,
     "gcc_ok": true
   },
   "ball": {
     "profile": "frame",
     "compile": {
       "ms": [
-        3.23,
-        2.97,
-        2.88
+        2.93,
+        2.37,
+        2.47
       ],
-      "median_ms": 2.97,
-      "max_ms": 3.23
+      "median_ms": 2.47,
+      "max_ms": 2.93
     },
     "run": {
       "ms": [
-        120.48,
-        119.17,
-        117.39
+        92.16,
+        90.39,
+        90.88
       ],
-      "median_ms": 119.17,
-      "max_ms": 120.48
+      "median_ms": 90.88,
+      "max_ms": 92.16
     },
     "exit": 0,
     "warnings": [],

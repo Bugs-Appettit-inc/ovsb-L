@@ -1,8 +1,11 @@
 # Ovsb OSL: OVSB staging/validation written in ovsb-L.
 # Same face as the OVSB terminal (banner, prompt, basic commands),
 # not a copy of the OVSB kernel: no X, no fvwm, no real drivers yet.
-# Task table, ramfs, /proc, /dev, network and Linux-compat syscalls
-# are staging models, labelled simulated/staging in their own output.
+# Task table, /proc, /dev and network are staging models, labelled
+# simulated/staging in their own output. The ramfs fd table is real:
+# open/read/write/close over /readme.txt (read-only), /proc/cpuinfo
+# (read-only) and /tmp/nota (writable, 128 bytes), per-fd offsets and
+# Linux errno returns. See docs/linux-compat.md stage 2.
 # See docs/ovsb-osl-port.md and docs/linux-compat.md.
 # credits: bugsappetit
 reserve line: vec[64, int]
@@ -10,6 +13,15 @@ reserve line_len: int = 0
 reserve sched_pos: int = 0
 reserve task_runs: vec[3, int]
 reserve cwd_id: int = 0
+reserve fd_file: vec[8, int]
+reserve fd_off: vec[8, int]
+reserve fd_flags: vec[8, int]
+reserve nota_data: vec[128, int]
+reserve nota_size: int = 0
+reserve readme_data: vec[64, int]
+reserve readme_size: int = 0
+reserve cpu_data: vec[64, int]
+reserve cpu_size: int = 0
 register vga_text: int @ 0xB8000
 
 def cmd_eq(a: int, b: int, c: int, d: int, n: int) -> bool:
@@ -59,6 +71,376 @@ def parse_num(pos: int) -> int:
         value = value *| 10 +| (line[i] - 48)
         i = i + 1
     return value
+
+def init_fs():
+    for i in range(0, 8):
+        fd_file[i] = 0 - 1
+        fd_off[i] = 0
+        fd_flags[i] = 0
+    readme_size = 53
+    readme_data[0] = 79
+    readme_data[1] = 118
+    readme_data[2] = 115
+    readme_data[3] = 98
+    readme_data[4] = 32
+    readme_data[5] = 79
+    readme_data[6] = 83
+    readme_data[7] = 76
+    readme_data[8] = 32
+    readme_data[9] = 114
+    readme_data[10] = 97
+    readme_data[11] = 109
+    readme_data[12] = 102
+    readme_data[13] = 115
+    readme_data[14] = 32
+    readme_data[15] = 114
+    readme_data[16] = 101
+    readme_data[17] = 97
+    readme_data[18] = 100
+    readme_data[19] = 109
+    readme_data[20] = 101
+    readme_data[21] = 58
+    readme_data[22] = 32
+    readme_data[23] = 114
+    readme_data[24] = 101
+    readme_data[25] = 97
+    readme_data[26] = 108
+    readme_data[27] = 32
+    readme_data[28] = 102
+    readme_data[29] = 100
+    readme_data[30] = 32
+    readme_data[31] = 116
+    readme_data[32] = 97
+    readme_data[33] = 98
+    readme_data[34] = 108
+    readme_data[35] = 101
+    readme_data[36] = 44
+    readme_data[37] = 32
+    readme_data[38] = 115
+    readme_data[39] = 116
+    readme_data[40] = 97
+    readme_data[41] = 103
+    readme_data[42] = 105
+    readme_data[43] = 110
+    readme_data[44] = 103
+    readme_data[45] = 32
+    readme_data[46] = 115
+    readme_data[47] = 104
+    readme_data[48] = 101
+    readme_data[49] = 108
+    readme_data[50] = 108
+    readme_data[51] = 46
+    readme_data[52] = 10
+    cpu_size = 49
+    cpu_data[0] = 109
+    cpu_data[1] = 111
+    cpu_data[2] = 100
+    cpu_data[3] = 101
+    cpu_data[4] = 108
+    cpu_data[5] = 32
+    cpu_data[6] = 110
+    cpu_data[7] = 97
+    cpu_data[8] = 109
+    cpu_data[9] = 101
+    cpu_data[10] = 58
+    cpu_data[11] = 32
+    cpu_data[12] = 111
+    cpu_data[13] = 118
+    cpu_data[14] = 115
+    cpu_data[15] = 98
+    cpu_data[16] = 45
+    cpu_data[17] = 76
+    cpu_data[18] = 32
+    cpu_data[19] = 115
+    cpu_data[20] = 116
+    cpu_data[21] = 97
+    cpu_data[22] = 103
+    cpu_data[23] = 105
+    cpu_data[24] = 110
+    cpu_data[25] = 103
+    cpu_data[26] = 32
+    cpu_data[27] = 67
+    cpu_data[28] = 80
+    cpu_data[29] = 85
+    cpu_data[30] = 32
+    cpu_data[31] = 40
+    cpu_data[32] = 81
+    cpu_data[33] = 69
+    cpu_data[34] = 77
+    cpu_data[35] = 85
+    cpu_data[36] = 47
+    cpu_data[37] = 104
+    cpu_data[38] = 111
+    cpu_data[39] = 115
+    cpu_data[40] = 116
+    cpu_data[41] = 32
+    cpu_data[42] = 109
+    cpu_data[43] = 111
+    cpu_data[44] = 100
+    cpu_data[45] = 101
+    cpu_data[46] = 108
+    cpu_data[47] = 41
+    cpu_data[48] = 10
+
+def match_nota(start: int, end: int) -> bool:
+    if end - start == 9 and line[start + 0] == 47 and line[start + 1] == 116 and line[start + 2] == 109 and line[start + 3] == 112 and line[start + 4] == 47 and line[start + 5] == 110 and line[start + 6] == 111 and line[start + 7] == 116 and line[start + 8] == 97:
+        return True
+    if end - start == 4 and line[start + 0] == 110 and line[start + 1] == 111 and line[start + 2] == 116 and line[start + 3] == 97:
+        return True
+    return False
+
+def match_readme(start: int, end: int) -> bool:
+    if end - start == 11 and line[start + 0] == 47 and line[start + 1] == 114 and line[start + 2] == 101 and line[start + 3] == 97 and line[start + 4] == 100 and line[start + 5] == 109 and line[start + 6] == 101 and line[start + 7] == 46 and line[start + 8] == 116 and line[start + 9] == 120 and line[start + 10] == 116:
+        return True
+    if end - start == 10 and line[start + 0] == 114 and line[start + 1] == 101 and line[start + 2] == 97 and line[start + 3] == 100 and line[start + 4] == 109 and line[start + 5] == 101 and line[start + 6] == 46 and line[start + 7] == 116 and line[start + 8] == 120 and line[start + 9] == 116:
+        return True
+    if end - start == 16 and line[start + 0] == 47 and line[start + 1] == 104 and line[start + 2] == 111 and line[start + 3] == 109 and line[start + 4] == 101 and line[start + 5] == 47 and line[start + 6] == 114 and line[start + 7] == 101 and line[start + 8] == 97 and line[start + 9] == 100 and line[start + 10] == 109 and line[start + 11] == 101 and line[start + 12] == 46 and line[start + 13] == 116 and line[start + 14] == 120 and line[start + 15] == 116:
+        return True
+    return False
+
+def match_cpu(start: int, end: int) -> bool:
+    if end - start == 13 and line[start + 0] == 47 and line[start + 1] == 112 and line[start + 2] == 114 and line[start + 3] == 111 and line[start + 4] == 99 and line[start + 5] == 47 and line[start + 6] == 99 and line[start + 7] == 112 and line[start + 8] == 117 and line[start + 9] == 105 and line[start + 10] == 110 and line[start + 11] == 102 and line[start + 12] == 111:
+        return True
+    if end - start == 7 and line[start + 0] == 99 and line[start + 1] == 112 and line[start + 2] == 117 and line[start + 3] == 105 and line[start + 4] == 110 and line[start + 5] == 102 and line[start + 6] == 111:
+        return True
+    return False
+
+def match_tmpdir(start: int, end: int) -> bool:
+    if end - start == 4 and line[start + 0] == 47 and line[start + 1] == 116 and line[start + 2] == 109 and line[start + 3] == 112:
+        return True
+    if end - start == 3 and line[start + 0] == 116 and line[start + 1] == 109 and line[start + 2] == 112:
+        return True
+    return False
+
+def path_file(start: int, end: int) -> int:
+    # 0 readme, 1 nota, 2 cpuinfo, -3 directory, -2 not found
+    if match_nota(start, end):
+        return 1
+    if match_readme(start, end):
+        return 0
+    if match_cpu(start, end):
+        return 2
+    if match_tmpdir(start, end):
+        return 0 - 3
+    return 0 - 2
+
+def file_size(fid: int) -> int:
+    if fid == 1:
+        return nota_size
+    if fid == 2:
+        return cpu_size
+    return readme_size
+
+def file_byte(fid: int, pos: int) -> int:
+    if fid == 1:
+        return nota_data[pos]
+    if fid == 2:
+        return cpu_data[pos]
+    return readme_data[pos]
+
+def errno_name(e: int):
+    if e == 0 - 2:
+        print(" ENOENT")
+    elif e == 0 - 9:
+        print(" EBADF")
+    elif e == 0 - 13:
+        print(" EACCES")
+    elif e == 0 - 21:
+        print(" EISDIR")
+    elif e == 0 - 22:
+        print(" EINVAL")
+    elif e == 0 - 24:
+        print(" EMFILE")
+    elif e == 0 - 28:
+        print(" ENOSPC")
+    elif e == 0 - 38:
+        print(" ENOSYS")
+
+def print_errno(e: int):
+    print(e)
+    errno_name(e)
+    print("\n")
+
+def fd_slot(fd: int) -> int:
+    if fd < 3 or fd > 10:
+        return 0 - 1
+    if fd_file[fd - 3] < 0:
+        return 0 - 1
+    return fd - 3
+
+def open_path(start: int, end: int, flags: int) -> int:
+    # flags: 0 read-only, 1 write-only + truncate, 2 read/write
+    fid = path_file(start, end)
+    if fid == 0 - 2:
+        return 0 - 2
+    if fid == 0 - 3:
+        return 0 - 21
+    if fid != 1 and flags != 0:
+        return 0 - 13
+    slot = 0 - 1
+    for i in range(0, 8):
+        if slot < 0 and fd_file[i] < 0:
+            slot = i
+    if slot < 0:
+        return 0 - 24
+    if fid == 1 and flags == 1:
+        nota_size = 0
+    fd_file[slot] = fid
+    fd_off[slot] = 0
+    fd_flags[slot] = flags
+    return slot + 3
+
+def parse_flags(pos: int) -> int:
+    # pos at first flag char or line_len; -22 on unknown flags
+    if pos >= line_len:
+        return 0
+    if line[pos] == 114 and pos + 1 >= line_len:
+        return 0
+    if line[pos] == 119 and pos + 1 >= line_len:
+        return 1
+    if line[pos] == 114 and pos + 1 < line_len and line[pos + 1] == 119 and pos + 2 >= line_len:
+        return 2
+    return 0 - 22
+
+def scan_space(pos: int) -> int:
+    i = pos
+    while i < line_len and line[i] != 32:
+        i = i + 1
+    return i
+
+def fd_read_check(fd: int) -> int:
+    slot = fd_slot(fd)
+    if slot < 0:
+        return 0 - 9
+    if fd_flags[slot] == 1:
+        return 0 - 9
+    return 0
+
+def fd_read(fd: int, count: int) -> int:
+    # caller checked fd_read_check; prints bytes, returns count read
+    slot = fd - 3
+    fid = fd_file[slot]
+    n = 0
+    while n < count and fd_off[slot] < file_size(fid):
+        print_char(file_byte(fid, fd_off[slot]))
+        fd_off[slot] = fd_off[slot] + 1
+        n = n + 1
+    return n
+
+def fd_write_line(fd: int, start: int) -> int:
+    slot = fd_slot(fd)
+    if slot < 0:
+        return 0 - 9
+    if fd_flags[slot] == 0:
+        return 0 - 9
+    if fd_file[slot] != 1:
+        return 0 - 13
+    n = 0
+    i = start
+    while i < line_len and fd_off[slot] < 128:
+        while nota_size < fd_off[slot] and nota_size < 128:
+            nota_data[nota_size] = 0
+            nota_size = nota_size + 1
+        nota_data[fd_off[slot]] = line[i]
+        fd_off[slot] = fd_off[slot] + 1
+        if nota_size < fd_off[slot]:
+            nota_size = fd_off[slot]
+        n = n + 1
+        i = i + 1
+    if n == 0 and start < line_len:
+        return 0 - 28
+    return n
+
+def fd_close(fd: int) -> int:
+    slot = fd_slot(fd)
+    if slot < 0:
+        return 0 - 9
+    fd_file[slot] = 0 - 1
+    fd_off[slot] = 0
+    fd_flags[slot] = 0
+    return 0
+
+def do_open():
+    end = scan_space(5)
+    flags = parse_flags(end + 1)
+    if flags < 0:
+        print("open -> ")
+        print_errno(flags)
+        return
+    fd = open_path(5, end, flags)
+    if fd < 0:
+        print("open -> ")
+        print_errno(fd)
+    else:
+        print("fd=")
+        print(fd)
+        print("\n")
+
+def do_read():
+    fd = parse_num(5)
+    sp = scan_space(5)
+    count = 128
+    if sp < line_len:
+        count = parse_num(sp + 1)
+    e = fd_read_check(fd)
+    if e < 0:
+        print("read -> ")
+        print_errno(e)
+        return
+    print("data:")
+    n = fd_read(fd, count)
+    print("\nread -> ")
+    print(n)
+    print("\n")
+
+def do_write():
+    fd = parse_num(6)
+    sp = scan_space(6)
+    if sp >= line_len:
+        print("write -> ")
+        print_errno(0 - 22)
+        return
+    n = fd_write_line(fd, sp + 1)
+    print("write -> ")
+    if n < 0:
+        print_errno(n)
+    else:
+        print(n)
+        print("\n")
+
+def do_close():
+    fd = parse_num(6)
+    e = fd_close(fd)
+    print("close -> ")
+    print_errno(e)
+
+def show_fds():
+    print("0 stdin 1 stdout 2 stderr (staging std)\n")
+    shown = 0
+    for i in range(0, 8):
+        if fd_file[i] >= 0:
+            shown = shown + 1
+            print("fd ")
+            print(i + 3)
+            print(" file=")
+            if fd_file[i] == 1:
+                print("/tmp/nota")
+            elif fd_file[i] == 2:
+                print("/proc/cpuinfo")
+            else:
+                print("/readme.txt")
+            print(" off=")
+            print(fd_off[i])
+            print(" flags=")
+            if fd_flags[i] == 0:
+                print("r")
+            elif fd_flags[i] == 1:
+                print("w")
+            else:
+                print("rw")
+            print("\n")
+    if shown == 0:
+        print("no open file fds\n")
 
 def show_ps():
     print("pid state name (staging task table, simulated)\n")
@@ -111,6 +493,8 @@ def show_pwd():
         print("/dev\n")
     elif cwd_id == 3:
         print("/home\n")
+    elif cwd_id == 4:
+        print("/tmp\n")
     else:
         print("/\n")
 
@@ -121,8 +505,12 @@ def show_ls():
         print("null zero tty fb0 (dev staging, no drivers)\n")
     elif cwd_id == 3:
         print("readme.txt ball.ovsb ovsb_osl.ovsb (static ramfs)\n")
+    elif cwd_id == 4:
+        print("nota size=")
+        print(nota_size)
+        print(" (ramfs writable, real fd table)\n")
     else:
-        print("bin dev proc home readme.txt (static ramfs listing)\n")
+        print("bin dev proc home tmp readme.txt (ramfs; writable /tmp/nota)\n")
 
 def do_cd():
     # cd / | cd proc | cd /proc | cd dev | cd home | cd ..
@@ -140,33 +528,112 @@ def do_cd():
         cwd_id = 3
     elif line_len >= 5 and line[3] == 47 and line[4] == 104:
         cwd_id = 3
+    elif line_len >= 4 and line[3] == 116:
+        cwd_id = 4
+    elif line_len >= 5 and line[3] == 47 and line[4] == 116:
+        cwd_id = 4
     else:
         cwd_id = 0
     show_pwd()
 
 def do_cat():
-    if line_len >= 6 and line[4] == 47 and line[5] == 112:
-        print("model name: ovsb-L staging CPU (QEMU/host model)\n")
-        print("MemTotal: 65536 bytes simulated window\n")
-    elif line_len >= 5 and line[4] == 99:
-        print("model name: ovsb-L staging CPU (QEMU/host model)\n")
-    elif line_len >= 6 and line[4] == 47 and line[5] == 100:
-        print("dev staging: null zero tty fb0, no real drivers\n")
-    else:
-        print("Ovsb OSL staging readme: shell, ticks, memory window, fb.\n")
-        print("Real OVSB kernel, X and drivers are not ported yet.\n")
+    fid = path_file(4, line_len)
+    if fid == 0 - 2:
+        print("cat -> ")
+        print_errno(0 - 2)
+        return
+    if fid == 0 - 3:
+        print("cat -> ")
+        print_errno(0 - 21)
+        return
+    for i in range(0, file_size(fid)):
+        print_char(file_byte(fid, i))
+    if file_size(fid) == 0:
+        print("(empty)\n")
 
 def do_syscall():
     n = parse_num(8)
+    sp = scan_space(8)
+    if n == 2:
+        if sp >= line_len:
+            print("syscall 2 -> ")
+            print_errno(0 - 22)
+            return
+        end = scan_space(sp + 1)
+        flags = parse_flags(end + 1)
+        if flags < 0:
+            print("syscall 2 -> ")
+            print_errno(flags)
+            return
+        fd = open_path(sp + 1, end, flags)
+        print("syscall 2 -> ")
+        if fd < 0:
+            print_errno(fd)
+        else:
+            print(fd)
+            print(" (open ramfs)\n")
+        return
+    if n == 0:
+        if sp >= line_len:
+            print("syscall 0 -> ")
+            print_errno(0 - 22)
+            return
+        fd = parse_num(sp + 1)
+        sp2 = scan_space(sp + 1)
+        count = 128
+        if sp2 < line_len:
+            count = parse_num(sp2 + 1)
+        e = fd_read_check(fd)
+        if e < 0:
+            print("syscall 0 -> ")
+            print_errno(e)
+            return
+        print("data:")
+        got = fd_read(fd, count)
+        print("\nsyscall 0 -> ")
+        print(got)
+        print(" (read ramfs)\n")
+        return
+    if n == 1:
+        if sp >= line_len:
+            print("syscall 1 -> ")
+            print_errno(0 - 22)
+            return
+        fd = parse_num(sp + 1)
+        sp2 = scan_space(sp + 1)
+        if sp2 >= line_len:
+            print("syscall 1 -> ")
+            print_errno(0 - 22)
+            return
+        if fd == 1 or fd == 2:
+            for i in range(sp2 + 1, line_len):
+                print_char(line[i])
+            print("\nsyscall 1 -> ")
+            print(line_len - sp2 - 1)
+            print(" (write std staging)\n")
+            return
+        wrote = fd_write_line(fd, sp2 + 1)
+        print("syscall 1 -> ")
+        if wrote < 0:
+            print_errno(wrote)
+        else:
+            print(wrote)
+            print(" (write ramfs)\n")
+        return
+    if n == 3:
+        if sp >= line_len:
+            print("syscall 3 -> ")
+            print_errno(0 - 22)
+            return
+        e = fd_close(parse_num(sp + 1))
+        print("syscall 3 -> ")
+        print_errno(e)
+        return
     print("syscall ")
     print(n)
     print(" -> ")
     if n == 39:
         print("1 (getpid staging)\n")
-    elif n == 1:
-        print("1 (write staging, fd model)\n")
-    elif n == 0:
-        print("0 (read staging, EOF model)\n")
     elif n == 63:
         print("0 (uname staging: Ovsb OSL 0.3)\n")
     elif n == 60:
@@ -180,6 +647,7 @@ def run_cmd() -> int:
     if cmd_eq(104, 101, 108, 112, 4):
         print("commands: help info uname whoami id env ticks uptime mem free peek <a>\n")
         print("ps sched pwd cd <dir> ls cat <file> mount df dmesg syscalls syscall <n>\n")
+        print("open <path> [r|w|rw] read <fd> [n] write <fd> <text> close <fd> fds\n")
         print("echo <text> sum <a> <b> fb gui vga ip clear ver exit halt\n")
         return 0
     if cmd_eq(105, 110, 102, 111, 4):
@@ -256,12 +724,15 @@ def run_cmd() -> int:
         do_cat()
         return 0
     if eq5(109, 111, 117, 110, 116):
-        print("ramfs on / type ramfs (staging)\n")
+        print("ramfs on / type ramfs (readme real, listing staging)\n")
+        print("ramfs on /tmp type ramfs (nota writable, real fd table)\n")
         print("proc on /proc type proc (staging)\n")
         print("devtmpfs on /dev type devtmpfs (staging, no drivers)\n")
         return 0
     if eq2(100, 102):
-        print("filesystem ramfs size=65536 used=1024 avail=64512 (staging)\n")
+        print("filesystem ramfs nota size=")
+        print(nota_size)
+        print("/128 used (real); window 65536 staging\n")
         return 0
     if eq5(100, 109, 101, 115, 103):
         print("[0] Ovsb OSL boot ok (staging log)\n")
@@ -271,10 +742,27 @@ def run_cmd() -> int:
     if line_len == 8 and line[0] == 115 and line[1] == 121 and line[2] == 115 and line[3] == 99 and line[4] == 97 and line[5] == 108 and line[6] == 108 and line[7] == 115:
         print("linux-compat staging syscalls x86_64 numbers:\n")
         print("read=0 write=1 open=2 close=3 getpid=39 exit=60 uname=63\n")
-        print("others return -38 ENOSYS in staging model\n")
+        print("0/1/2/3 real over ramfs fd table; others -38 ENOSYS\n")
+        print("usage: syscall 2 <path> [r|w|rw], syscall 1 <fd> <text>,\n")
+        print("syscall 0 <fd> [n], syscall 3 <fd>\n")
         return 0
     if line_len >= 9 and line[0] == 115 and line[1] == 121 and line[2] == 115 and line[3] == 99 and line[7] == 32:
         do_syscall()
+        return 0
+    if starts_with(111, 112, 101, 110):
+        do_open()
+        return 0
+    if starts_with(114, 101, 97, 100):
+        do_read()
+        return 0
+    if line_len >= 7 and line[0] == 119 and line[1] == 114 and line[2] == 105 and line[3] == 116 and line[4] == 101 and line[5] == 32:
+        do_write()
+        return 0
+    if line_len >= 7 and line[0] == 99 and line[1] == 108 and line[2] == 111 and line[3] == 115 and line[4] == 101 and line[5] == 32:
+        do_close()
+        return 0
+    if eq3(102, 100, 115):
+        show_fds()
         return 0
     if starts_with(101, 99, 104, 111):
         for i in range(5, line_len):
@@ -320,6 +808,7 @@ def run_cmd() -> int:
     return 0
 
 def main():
+    init_fs()
     print("Ovsb OSL boot ok\n")
     print("simulated memory 65536 bytes, ticks on\n")
     only os:

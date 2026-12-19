@@ -77,3 +77,23 @@ a sintaxe antiga e rejeitada por teste.
   (`tools/qemu_os.py`); hardware real segue nao provado.
 - Detalhes: `docs/ovsb-osl-port.md`, `docs/linux-compat.md`,
   `docs/qemu.md`. Repo separado ovsb-L, nucleo Ovsb-Os intocado.
+
+## Atualizacao etapa 2: tabela de fds real sobre ramfs
+
+- `open/read/write/close` reais em ovsb-L (`examples/ovsb_osl.ovsb`):
+  `/readme.txt` e `/proc/cpuinfo` somente leitura, `/tmp/nota`
+  gravavel (128 bytes, truncada ao abrir com `w`), 8 fds (3-10),
+  offset e flags por fd, errno Linux honesto (ENOENT/EBADF/EACCES/
+  EISDIR/EINVAL/EMFILE/ENOSPC). Comandos `open/read/write/close/fds`;
+  `cat`, `cd tmp`/`ls` e `df` leem o mesmo ramfs.
+- Syscalls 0/1/2/3 ligadas a tabela (`syscall 2 <path> [r|w|rw]`,
+  `syscall 1 <fd> <texto>`, `syscall 0 <fd> [n]`, `syscall 3 <fd>`);
+  resto segue `-38 ENOSYS`, getpid/uname/exit seguem staging.
+- Prova: 2 testes novos (ciclo escrever/fechar/reabrir/ler exato,
+  offsets parciais, EOF, errno, EMFILE) — suite 16/16; `make all`
+  verde com o ciclo no binario C host; QEMU bare-metal com os
+  comandos digitados, screenshots e log serial atualizados em
+  `~/workspace/your_files/ovsb-l-qemu/` (print do `read` conferido).
+- Limites: caminhos fixos, sem `lseek`, sem criar arquivo novo, sem
+  persistencia entre boots, sem kernel Linux/ELF/X real. Proximo:
+  resolucao de caminho geral + `lseek`, depois modelo de processos.
