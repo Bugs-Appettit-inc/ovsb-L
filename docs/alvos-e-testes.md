@@ -13,7 +13,7 @@ Creditos: bugsappetit.
 ## Validacao
 
 ```sh
-python3 -m unittest discover -s tests -v
+cargo test --release
 python3 tools/bench.py
 ```
 

@@ -2,19 +2,21 @@
 
 Credits: bugsappetit.
 
-Standalone, one file: `ovsb_l.py` (lexer, parser, checker with bit
-warnings, textual IR, deterministic VM, C AOT lowering per profile,
-adapter generator). No dependencies beyond Python 3 and, for AOT
-proof, gcc.
+Written in Rust, zero external crates: `src/lib.rs` (lexer, parser,
+checker with bit warnings, textual IR, deterministic VM, C AOT
+lowering per profile, adapter generator) plus `src/main.rs` (CLI).
+Build once with `cargo build --release`; the binary is
+`target/release/ovsb-l`. For AOT proof, gcc is also used.
 
 ## CLI
 
 ```sh
-python3 ovsb_l.py check  examples/hello.ovsb [--profile host]
-python3 ovsb_l.py run    examples/hello.ovsb [--profile os] [--stdin|--stdin-file f]
-python3 ovsb_l.py ir     examples/hello.ovsb
-python3 ovsb_l.py emit-c examples/ball.ovsb --profile frame --out build/ball.c
-python3 ovsb_l.py adapter --out build/math_adapter.ovsb \
+cargo build --release
+./target/release/ovsb-l check  examples/hello.ovsb [--profile host]
+./target/release/ovsb-l run    examples/hello.ovsb [--profile os] [--stdin|--stdin-file f]
+./target/release/ovsb-l ir     examples/hello.ovsb
+./target/release/ovsb-l emit-c examples/ball.ovsb --profile frame --out build/ball.c
+./target/release/ovsb-l adapter --out build/math_adapter.ovsb \
                           --report build/math_adapter_report.json
 ```
 
@@ -46,6 +48,6 @@ measured compile times are in `logs/bench.json`.
 
 ```sh
 make all    # adapter + hello + os + ball + tests + bench
-make test   # unittest suite
+make test   # cargo test suite (16 tests)
 make bench  # measured metrics into logs/bench.json
 ```

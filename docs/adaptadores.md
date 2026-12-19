@@ -2,7 +2,7 @@
 
 Creditos: bugsappetit.
 
-Gerador: `python3 ovsb_l.py adapter`.
+Gerador: `./target/release/ovsb-l adapter`.
 Saida: `build/math_adapter.ovsb` + `build/math_adapter_report.json`.
 
 ## python.math demonstrado

@@ -7,7 +7,7 @@ def run(cmd,**kw):
     print('+',' '.join(map(str,cmd)),flush=True)
     return subprocess.run(cmd,check=True,text=True,capture_output=True,**kw)
 # Regenerate C from the ovsb-L source, swap host runtime for bare-metal.
-run(['python3',str(ROOT/'ovsb_l.py'),'emit-c',str(ROOT/'examples/ovsb_osl.ovsb'),'--profile','os','--out',str(BUILD/'ovsb_osl.c')])
+run(['./target/release/ovsb-l'],'emit-c',str(ROOT/'examples/ovsb_osl.ovsb'),'--profile','os','--out',str(BUILD/'ovsb_osl.c')])
 gen=(BUILD/'ovsb_osl.c').read_text()
 body=gen[gen.index('static int32_t line[64]'):gen.index('void kmain')]
 src=(ROOT/'qemu/runtime.c').read_text()+body+'void kmain(void){runtime_init();ovsb_main();}\n'

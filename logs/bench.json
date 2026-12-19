@@ -1,30 +1,29 @@
 {
   "host": "Linux-7.0.0-58-generic-x86_64-with-glibc2.39",
-  "python": "3.12.3",
+  "compiler": "rust",
+  "binary_bytes": 812400,
   "credits": "bugsappetit",
   "hello": {
     "profile": "host",
     "compile": {
       "ms": [
-        0.76,
-        0.39,
-        0.33
+        1.96,
+        1.86,
+        2.12
       ],
-      "median_ms": 0.39,
-      "max_ms": 0.76
+      "median_ms": 1.96,
+      "max_ms": 2.12
     },
     "run": {
       "ms": [
-        9.95,
-        10.09,
-        10.17
+        4.32,
+        4.33,
+        4.32
       ],
-      "median_ms": 10.09,
-      "max_ms": 10.17
+      "median_ms": 4.32,
+      "max_ms": 4.33
     },
     "exit": 0,
-    "warnings": [],
-    "steps": 3953,
     "out_sha256": "53dd7e8929035ab4a5c5a8a092c3709c62bf536d99f0424303a602f11ca65a52",
     "out": "ovsb-L hello fib(15)=610\nfix 1.5*2.0=3.0000\n",
     "c_bytes": 1701,
@@ -35,25 +34,23 @@
     "profile": "os",
     "compile": {
       "ms": [
-        26.27,
-        26.21,
-        25.52
+        6.88,
+        6.61,
+        6.63
       ],
-      "median_ms": 26.21,
-      "max_ms": 26.27
+      "median_ms": 6.63,
+      "max_ms": 6.88
     },
     "run": {
       "ms": [
-        1.01,
-        0.94,
-        0.8
+        7.27,
+        8.89,
+        7.93
       ],
-      "median_ms": 0.94,
-      "max_ms": 1.01
+      "median_ms": 7.93,
+      "max_ms": 8.89
     },
     "exit": 0,
-    "warnings": [],
-    "steps": 447,
     "out_sha256": "ebd94eb2d0e15711c163738827cf932d65ab2e73b6fb7b2f26b717d931b2c271",
     "out": "Ovsb OSL boot ok\nsimulated memory 65536 bytes, ticks on\nprofile: os (bare-metal entry kmain)\novsb> commands: help info uname whoami id env ticks uptime mem free peek <a>\nps sched pwd cd <dir> ls cat <file> mount df dmesg syscalls syscall <n>\nopen <path> [r|w|rw] read <fd> [n] write <fd> <text> close <fd> fds\necho <text> sum <a> <b> fb gui vga ip clear ver exit halt\novsb> ticks=20\novsb> mem[0]=1331057474 mem[16]=1331057490\novsb> bye\n",
     "c_bytes": 33438,
@@ -64,30 +61,25 @@
     "profile": "frame",
     "compile": {
       "ms": [
-        2.93,
-        2.37,
-        2.47
+        2.92,
+        2.09,
+        2.1
       ],
-      "median_ms": 2.47,
-      "max_ms": 2.93
+      "median_ms": 2.1,
+      "max_ms": 2.92
     },
     "run": {
       "ms": [
-        92.16,
-        90.39,
-        90.88
+        11.2,
+        10.64,
+        11.14
       ],
-      "median_ms": 90.88,
-      "max_ms": 92.16
+      "median_ms": 11.14,
+      "max_ms": 11.2
     },
     "exit": 0,
-    "warnings": [],
-    "steps": 62084,
     "out_sha256": "590debaa912d97bc662934aff7c6e3a190ca3c32c1e0685a0195c09670aec026",
     "out": "f0 x=20.9181 y=20.0613\nf60 x=75.9227 y=96.6980 vx=54.1750 vy=-143.5956\nf600 x=123.4983 y=112.0000 vx=15.2336 vy=0.0000\nf3599 x=133.6787 y=112.0000 vx=-0.0030 vy=0.0000 bounces=15\n",
-    "fb_pixels_on": 196,
-    "fb_sha256": "2c67c8859373915974edc2d2c78a7d31474f00273886162bd117ae18de486d53",
-    "ppm": "build/ball_frame3599.ppm",
     "c_bytes": 4215,
     "bin_bytes": 16160,
     "gcc_ok": true

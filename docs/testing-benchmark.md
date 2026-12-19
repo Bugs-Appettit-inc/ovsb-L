@@ -3,7 +3,7 @@
 Credits: bugsappetit.
 
 ```sh
-python3 -m unittest discover -s tests -v
+cargo test --release
 make all
 python3 tools/bench.py
 python3 tools/bench_visual.py
@@ -18,6 +18,7 @@ determinism over 3 runs with non-empty framebuffer, and C lowering
 of hello/ball/OSL compiled with gcc and executed.
 
 Metrics are measured, never invented: `logs/bench.json` records host,
-Python version, median compile/run times, C binary sizes and the
-ball framebuffer hash. Numbers vary by machine; the log file is the
+median compile/run times of the Rust binary, C binary sizes and
+output hashes. The ball framebuffer determinism is asserted in
+`tests/compiler.rs`. Numbers vary by machine; the log file is the
 source, summaries in docs are snapshots.

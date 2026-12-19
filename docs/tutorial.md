@@ -12,10 +12,10 @@ def main():
 Run it:
 
 ```sh
-python3 ovsb_l.py run examples/hello.ovsb
-python3 ovsb_l.py check examples/hello.ovsb
-python3 ovsb_l.py ir examples/hello.ovsb
-python3 ovsb_l.py emit-c examples/hello.ovsb --profile host --out build/hello.c
+./target/release/ovsb-l run examples/hello.ovsb
+./target/release/ovsb-l check examples/hello.ovsb
+./target/release/ovsb-l ir examples/hello.ovsb
+./target/release/ovsb-l emit-c examples/hello.ovsb --profile host --out build/hello.c
 gcc -O2 -std=c11 -o build/hello build/hello.c && ./build/hello
 ```
 
@@ -90,7 +90,7 @@ def main():
 
 ```sh
 printf 'help\nuname -a\nps\nsched\ncd proc\nls\ncat /proc/cpuinfo\nexit\n' | \
-  python3 ovsb_l.py run examples/ovsb_osl.ovsb --profile os --stdin
+  ./target/release/ovsb-l run examples/ovsb_osl.ovsb --profile os --stdin
 ```
 
 Then boot the same source bare-metal in QEMU: `python3 tools/qemu_os.py`.
@@ -99,7 +99,7 @@ See [Ovsb OSL port](ovsb-osl-port.md) and [QEMU](qemu.md).
 ## 7. Ball benchmark
 
 ```sh
-python3 ovsb_l.py run examples/ball.ovsb --profile frame
+./target/release/ovsb-l run examples/ball.ovsb --profile frame
 python3 tools/bench_visual.py
 ```
 

@@ -31,12 +31,13 @@ def main():
 ## Run
 
 ```sh
-python3 ovsb_l.py check examples/hello.ovsb
-python3 ovsb_l.py run examples/hello.ovsb
-printf 'help\ninfo\nsum 40 2\nexit\n' | python3 ovsb_l.py run examples/ovsb_osl.ovsb --profile os --stdin
-python3 ovsb_l.py run examples/ball.ovsb --profile frame
-python3 ovsb_l.py adapter --out build/math_adapter.ovsb --report build/math_adapter_report.json
-python3 -m unittest discover -s tests -v
+cargo build --release   # compiler is Rust, zero external crates
+./target/release/ovsb-l check examples/hello.ovsb
+./target/release/ovsb-l run examples/hello.ovsb
+printf 'help\ninfo\nsum 40 2\nexit\n' | ./target/release/ovsb-l run examples/ovsb_osl.ovsb --profile os --stdin
+./target/release/ovsb-l run examples/ball.ovsb --profile frame
+./target/release/ovsb-l adapter --out build/math_adapter.ovsb --report build/math_adapter_report.json
+cargo test --release
 python3 tools/bench.py
 python3 tools/qemu_os.py
 make all
@@ -45,7 +46,7 @@ make all
 AOT lowering to C per profile:
 
 ```sh
-python3 ovsb_l.py emit-c examples/ball.ovsb --profile frame --out build/ball.c
+./target/release/ovsb-l emit-c examples/ball.ovsb --profile frame --out build/ball.c
 gcc -O2 -std=c11 -o build/ball build/ball.c && ./build/ball
 ```
 
@@ -58,7 +59,7 @@ boot, I/O and memory inspection in QEMU bare-metal via `tools/qemu_os.py`.
 
 ## Honest state
 
-Proven: lexer/parser/checker, deterministic VM, C lowering compiled with gcc
+Proven: Rust compiler (lexer/parser/checker), deterministic VM, C lowering compiled with gcc
 on host, interactive terminal via stdin, ball 3600 frames with repeated hash,
 math adapter Q16.16/LUT, unique features (repeat/register/only/saturating)
 in VM + C + QEMU OSL. Old syntaxes are rejected.

@@ -55,7 +55,7 @@ ramfs does not persist across reboot.
 
 ```sh
 printf 'help\nopen /tmp/nota w\nwrite 3 hello-fd\nclose 3\nopen /tmp/nota r\nread 3 20\nexit\n' | \
-  python3 ovsb_l.py run examples/ovsb_osl.ovsb --profile os --stdin
+  ./target/release/ovsb-l run examples/ovsb_osl.ovsb --profile os --stdin
 python3 tools/qemu_os.py   # boot + typed commands + screenshots + serial
-python3 -m unittest discover -s tests -v
+cargo test --release
 ```

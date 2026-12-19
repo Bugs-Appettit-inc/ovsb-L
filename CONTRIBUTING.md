@@ -7,7 +7,7 @@ Do not modify the Ovsb-Os core from here; integration is deferred
 behind `integration/ovsb-os/README.md`.
 
 - Learn from `docs/README.md` in order.
-- Every behaviour change needs a test in `tests/test_ovsb_l.py`.
+- Every behaviour change needs a test in `tests/compiler.rs`.
 - Simulated/staging output must label itself simulated/staging.
 - Unimplemented compatibility returns ENOSYS, never fake success.
 - Run `make all` and, for OS changes, `python3 tools/qemu_os.py`

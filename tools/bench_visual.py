@@ -8,7 +8,7 @@ def timed(cmd):
     t=time.perf_counter();r=subprocess.run(cmd,check=True,capture_output=True,text=True);return (time.perf_counter()-t)*1000,r
 compile_ms=[]
 for _ in range(5):
-    ms,_=timed(['python3',str(ROOT/'ovsb_l.py'),'emit-c',str(ROOT/'examples/ball_visual.ovsb'),'--profile','frame','--out',str(BUILD/'ball_visual.c')]);compile_ms.append(ms)
+    ms,_=timed(['./target/release/ovsb-l'],'emit-c',str(ROOT/'examples/ball_visual.ovsb'),'--profile','frame','--out',str(BUILD/'ball_visual.c')]);compile_ms.append(ms)
 gcc_ms,_=timed(['gcc','-O2','-std=c11','-o',str(BUILD/'ball_visual'),str(BUILD/'ball_visual.c')])
 run_ms=[];out=''
 for _ in range(10):

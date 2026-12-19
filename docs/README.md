@@ -30,7 +30,7 @@ see `integration/ovsb-os/README.md` for the deferred plug-in contract.
 ```sh
 make all
 printf 'help\nuname -a\nps\nls\nsyscall 39\nexit\n' | \
-  python3 ovsb_l.py run examples/ovsb_osl.ovsb --profile os --stdin
+  ./target/release/ovsb-l run examples/ovsb_osl.ovsb --profile os --stdin
 python3 tools/qemu_os.py
 ```
 

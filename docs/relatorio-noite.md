@@ -15,7 +15,7 @@ Creditos: bugsappetit.
 - Bola: 3600 frames, dt fixo 0.0167, gravidade 220, restituicao 0.82,
   atrito, colisao nas paredes, repouso no chao, raster software
   160x120, frame final em `build/ball_frame3599.ppm`.
-- Suite: 9 testes, todos verdes (`python3 -m unittest discover -s tests -v`).
+- Suite: 9 testes, todos verdes (suite Python da rodada).
 - Lowering C dos tres exemplos compilado com gcc e executado no host.
 
 ## Metricas reais
@@ -97,3 +97,8 @@ a sintaxe antiga e rejeitada por teste.
 - Limites: caminhos fixos, sem `lseek`, sem criar arquivo novo, sem
   persistencia entre boots, sem kernel Linux/ELF/X real. Proximo:
   resolucao de caminho geral + `lseek`, depois modelo de processos.
+
+Nota posterior: o compilador foi portado para Rust (`src/lib.rs` +
+`src/main.rs`, zero crates externas, `cargo test --release` 16/16,
+emit-C byte-identico ao da rodada). Este relatorio registra a
+rodada original.

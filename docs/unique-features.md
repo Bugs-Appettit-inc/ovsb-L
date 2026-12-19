@@ -21,4 +21,4 @@ clamps at `2147483647`, `register` writes and reads back in VM and C,
 `only os` appears only in the `os` profile, aliases
 `bounded`/`mmio`/`gate`/`static` behave the same, and the OSL shell
 uses `repeat`, `register`, `only` and saturating parse arithmetic in
-QEMU. See `tests/test_ovsb_l.py`.
+QEMU. See `tests/compiler.rs`.

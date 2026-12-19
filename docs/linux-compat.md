@@ -84,7 +84,7 @@ loudly with the Linux errno, never fake success.
 
 ```sh
 printf 'open /tmp/nota w\nwrite 3 hello-fd\nclose 3\nopen /tmp/nota r\nread 3 20\nread 3 5\nopen /nope r\nsyscall 999\nexit\n' | \
-  python3 ovsb_l.py run examples/ovsb_osl.ovsb --profile os --stdin
-python3 -m unittest discover -s tests -v   # fd tests included
+  ./target/release/ovsb-l run examples/ovsb_osl.ovsb --profile os --stdin
+cargo test --release   # fd tests included
 python3 tools/qemu_os.py                   # same cycle typed in QEMU
 ```
